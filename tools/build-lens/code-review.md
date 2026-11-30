@@ -37,7 +37,7 @@ claude-review-gate prompt --gate code --brief <absolute brief path> --lens-dir <
 ```
 
 ```
-Agent({ subagent_type: "toolkit-build:code-reviewer", model: "opus", effort: "max",
+Agent({ subagent_type: "toolkit-build:code-reviewer", model: "opus", effort: "high",
          description: "code review", prompt: "<everything the command printed>" })
 ```
 
@@ -132,7 +132,7 @@ leave the plugin.
 For an ordinary review outside a `/build` — someone else's PR, a branch you did
 not write — dispatch the `toolkit-build:code-reviewer` subagent instead. It is the
 same agent the economical mode above dispatches through `blinded-review.js`, at
-the same depth (`agents/code-reviewer.md` carries `effort: max`), so outside the
+the same depth (`agents/code-reviewer.md` carries `effort: high`), so outside the
 gate it is neither cheaper nor shallower. Its blinding comes from what you hand
 it: a brief from `claude-merge-brief`, never a bare PR number. That subagent is also the instrument
 the standing merge-ref rule uses — see

@@ -327,11 +327,14 @@ class TestDispatchedAgentsShipInTheBuilderPlugin(unittest.TestCase):
                 self.assertIn("model: " + self.PINS[agent] + "\n", handle.read(), path)
 
 
-    EFFORT_PINS = {"code-reviewer": "max", "spec-reviewer": "max"}
+    # code-reviewer runs at high (P8 corpus, 2026-11-29); spec-reviewer at max
+    # because nothing measured a lower setting. Must match each gate's
+    # `effort` in tools/build-lens/blinded-review.js -- see docs/decisions.md.
+    EFFORT_PINS = {"code-reviewer": "high", "spec-reviewer": "max"}
 
-    def test_reviewer_agents_pin_effort_max(self):
-        """The gate prose promises these reviewers run at max; the pin is the
-        only thing that makes it so."""
+    def test_reviewer_agents_pin_their_effort(self):
+        """The gate prose promises each reviewer's effort; on the Agent route the
+        pin is the only thing that makes it so."""
         agents = os.path.join(REPO, self._builder()["dir"], "agents")
         for agent, effort in sorted(self.EFFORT_PINS.items()):
             path = os.path.join(agents, agent + ".md")

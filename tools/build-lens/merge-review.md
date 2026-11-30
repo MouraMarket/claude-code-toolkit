@@ -96,7 +96,7 @@ claude-review-gate prompt --gate merge --brief <absolute brief path> --lens-dir 
 ```
 
 ```
-Agent({ subagent_type: "toolkit-build:code-reviewer", model: "opus", effort: "max",
+Agent({ subagent_type: "toolkit-build:code-reviewer", model: "opus", effort: "high",
          description: "merge review", prompt: "<everything the command printed>" })
 ```
 

@@ -547,7 +547,10 @@ class TestBlindedReviewBehaviour(unittest.TestCase):
                 self.assertEqual(len(calls), 1, calls)
                 prompt, opts = calls[0]["prompt"], calls[0]["opts"]
                 self.assertEqual(opts.get("model"), "opus")
-                self.assertEqual(opts.get("effort"), "max")
+                # Measured on the P8 corpus: high at code/merge, max where
+                # nothing measured a lower setting.
+                self.assertEqual(opts.get("effort"),
+                                 "high" if gate in ("code", "merge") else "max")
                 self.assertIn("executed", opts.get("schema", {}).get("required", []))
                 if gate in ("code", "merge"):
                     self.assertEqual(opts.get("agentType"), "toolkit-build:code-reviewer")
@@ -3148,7 +3151,8 @@ def agent_block_problems(text, gate):
         "never pass the script inline",
         "the report is the call's return value",
         "claude-review-gate prompt --gate %s" % gate,
-        "Agent(", 'model: "opus"', 'effort: "max"',
+        "Agent(", 'model: "opus"',
+        'effort: "high"' if gate in ("code", "merge") else 'effort: "max"',
         "claude-review-gate check --report",
         '"enableWorkflows": true',
         "%s-report-<attempt>.json" % gate, "incremented for every retry",
