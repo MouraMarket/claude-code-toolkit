@@ -1,7 +1,7 @@
 export const meta = {
   name: 'blinded-review',
   description: 'One blinded reviewer per /build gate; execution is a returned field, not a hope',
-  phases: [{ title: 'Blinded review', detail: 'one Opus reviewer at max, blinded to the author' }],
+  phases: [{ title: 'Blinded review', detail: 'one Opus reviewer (max at design and plan, high at code and merge), blinded to the author' }],
 }
 
 const MERGE_REVIEW_REPORT = {
@@ -52,13 +52,13 @@ const { gate, briefPath, planPath, lensDir } = input
 // the reference from, so the path is the one that dispatcher could actually read.
 const LENS_DIR = lensDir
 const GATES = {
-  design: { artifact: 'design', agentType: null,
+  design: { artifact: 'design', agentType: null, effort: 'max',
             checklist: `the table under "### The lens table" in ${LENS_DIR}/design-review.md` },
-  plan:   { artifact: 'plan', agentType: null,
+  plan:   { artifact: 'plan', agentType: null, effort: 'max',
             checklist: `the table under "### Plan Review lenses" in ${LENS_DIR}/plan-review.md` },
-  code:   { artifact: 'change', agentType: 'toolkit-build:code-reviewer',
+  code:   { artifact: 'change', agentType: 'toolkit-build:code-reviewer', effort: 'high',
             checklist: `every lens table under "### Code Review lenses" in ${LENS_DIR}/code-review.md` },
-  merge:  { artifact: 'change', agentType: 'toolkit-build:code-reviewer', checklist: null },
+  merge:  { artifact: 'change', agentType: 'toolkit-build:code-reviewer', effort: 'high', checklist: null },
 }
 
 // Guard layer 1 of 3. An empty brief returns the exact shape of a clean
@@ -119,11 +119,13 @@ const prompt = [FRAMING[gate], CHECKLIST, EXECUTE, UNREADABLE].filter(Boolean).j
 phase('Blinded review')
 // `model` and `effort` are explicit on every gate: an omitted model inherits
 // the session's silently, and at design/plan there is no agent frontmatter to
-// supply `effort: max`. `agentType` reuses agents/code-reviewer.md at code and
+// supply an effort. Code and merge run at `high` and design and plan at `max`,
+// on the corpus measurement recorded in docs/decisions.md; read it before
+// changing either. `agentType` reuses agents/code-reviewer.md at code and
 // merge rather than restating its prompt; design and plan use a plain agent
 // because code-reviewer's description forbids it as the sole reviewer of a
 // plan and its rubric is diff-ordered.
-const opts = { label: `blinded-review:${gate}`, model: 'opus', effort: 'max', schema: MERGE_REVIEW_REPORT }
+const opts = { label: `blinded-review:${gate}`, model: 'opus', effort: spec.effort, schema: MERGE_REVIEW_REPORT }
 if (spec.agentType) opts.agentType = spec.agentType
 const report = await agent(prompt, opts)
 if (report == null) {

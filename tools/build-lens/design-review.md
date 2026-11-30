@@ -82,9 +82,9 @@ claude-review-gate check --report <report path>
 Exit 0 prints an `accepted:` line for the build ledger. Exit 1 or 2 means the
 gate did not pass: fix the cause and dispatch again with the next attempt
 number, and never read the report yourself as a substitute for `check`. If
-the Agent tool takes no `effort`, every gate still runs at `max` from its
-agent's own settings: code-reviewer at code and merge, spec-reviewer at
-design and plan. `"enableWorkflows": true` in your Claude Code user settings
+the Agent tool takes no `effort`, every gate still gets its effort from its
+agent's own settings: `high` from code-reviewer at code and merge, `max` from
+spec-reviewer at design and plan. `"enableWorkflows": true` in your Claude Code user settings
 turns `Workflow` on, if you choose to.
 
 The reviewer applies every row of the lens table below.

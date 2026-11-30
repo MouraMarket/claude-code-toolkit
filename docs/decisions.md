@@ -648,8 +648,9 @@ a routing hook is a committed case that fails.
 Defends: `tools/build-lens/blinded-review.js`, `tools/build-lens/review_lib.py`, `tools/build-lens/claude-review-gate`, `skills/builder/build/SKILL.md`
 
 Each of `/build`'s gates (design, plan, code, merge) dispatches **one** reviewer.
-Under `build.review: "economical"` (the default) that is one Opus reviewer at
-`max`, run through `tools/build-lens/blinded-review.js` under `Workflow`; under
+Under `build.review: "economical"` (the default) that is one Opus reviewer, at
+`max` for design and plan and `high` for code and merge, run through
+`tools/build-lens/blinded-review.js` under `Workflow`; under
 `"full-power"` it is Codex. A per-lens fan-out with a separate refutation stage
 was tried and removed; do not restore it. How much one reviewer misses compared
 with several is unmeasured, and the build skill says so.
@@ -659,11 +660,12 @@ with several is unmeasured, and the build skill says so.
   shares the prompt and the acceptance rule: the tests compare the two prompts and
   hold both report checks to `tools/build-lens/tests/semantic_cases.json`, so
   change the JavaScript and Python copies together. The Agent call may take no
-  `effort` argument, so every gate gets `max` from its agent's frontmatter:
-  `agents/code-reviewer.md` at code and merge, `agents/spec-reviewer.md` at
-  design and plan (row 102, 2026-11-21; before it, the design and plan fallback
-  was a plain agent below `max`, and its cost landed in the ledger's `other`
-  lane).
+  `effort` argument, so every gate gets its effort from its agent's frontmatter:
+  `agents/code-reviewer.md` (`high`) at code and merge, `agents/spec-reviewer.md`
+  (`max`) at design and plan (row 102, 2026-11-21; before it, the design and
+  plan fallback was a plain agent below `max`, and its cost landed in the
+  ledger's `other` lane). Change a gate's effort in the frontmatter and in
+  `blinded-review.js` together.
 - **Do not trim the reviewer prompt or the lens tables.** An Opus reviewer reading
   an Opus plan shares the author's priors. Three things stand in for a second
   model: the reviewer is blinded to the author's rationale, it is told the
@@ -671,6 +673,14 @@ with several is unmeasured, and the build skill says so.
   author. Drop one and the gate becomes an agreement machine that reads exactly
   like a clean review. For the same reason, do not run your own session at
   `/effort max`.
+- **Code and merge run at `high`, design and plan at `max` (P8, 2026-11-29).**
+  On a 10-defect corpus of three reviews, Opus at `high` caught 2 of 4 BLOCKING
+  defects, the same as `max`, on 54k output tokens against 280k. Only diff
+  review was measured, so design and plan keep `max`. The cost: at code and
+  merge the reviewer no longer clearly out-reasons an author session running at
+  `high`, which weakens one of the three stand-ins above. The measurement is why
+  that trade was taken. Do not move code or merge back to `max`, or design and
+  plan down to `high`, without a corpus run that measures the change.
 - **A report that describes a review that never happened is refused**: `ran:
   true` with no or blank commands, `ran: false` with no findings or a blank
   `why_not`, `APPROVE` alongside a `BLOCKING` finding.
