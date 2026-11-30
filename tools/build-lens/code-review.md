@@ -53,9 +53,9 @@ claude-review-gate check --report <report path>
 Exit 0 prints an `accepted:` line for the build ledger. Exit 1 or 2 means the
 gate did not pass: fix the cause and dispatch again with the next attempt
 number, and never read the report yourself as a substitute for `check`. If
-the Agent tool takes no `effort`, every gate still runs at `max` from its
-agent's own settings: code-reviewer at code and merge, spec-reviewer at
-design and plan. `"enableWorkflows": true` in your Claude Code user settings
+the Agent tool takes no `effort`, every gate still gets its effort from its
+agent's own settings: `high` from code-reviewer at code and merge, `max` from
+spec-reviewer at design and plan. `"enableWorkflows": true` in your Claude Code user settings
 turns `Workflow` on, if you choose to.
 
 The reviewer applies every lens in `### Code Review lenses` below. Under **`full-power`**, dispatch `claude-codex-review` instead:
@@ -119,8 +119,9 @@ change `build.review` on the user's behalf.
 
 You wrote the plan, so you are the worst-positioned reader of whether it was a
 good one. That is why this runs as fresh context rather than as your own pass
-over the diff — and why the reviewer reads at `max`, above the effort you wrote
-it at.
+over the diff. The reviewer runs at `high`, which may be no deeper than the
+effort you wrote it at, so here the independence comes from blinding, not
+depth; `docs/decisions.md` records the measurement behind that trade.
 
 The last three came from reading `pr-review-toolkit`'s specialist agents rather
 than installing it. A plugin's agents cost always-on context in every session and

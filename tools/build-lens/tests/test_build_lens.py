@@ -3235,8 +3235,9 @@ class TestEveryGateCarriesBothRuntimes(unittest.TestCase):
 
 
 class TestNoGateClaimsAPlainAgentRunsBelowMax(unittest.TestCase):
-    """Every gate's Agent runs from a dedicated agent file pinned at max, so
-    no reference may say the design and plan gates run below it."""
+    """Every gate's Agent runs from a dedicated agent file with a pinned
+    effort (max at design and plan), so no reference may say the design and
+    plan gates run below it."""
 
     def _check(self, gate):
         text = (SCRIPTS_DIR / ("%s-review.md" % gate)).read_text()
@@ -3253,6 +3254,28 @@ class TestNoGateClaimsAPlainAgentRunsBelowMax(unittest.TestCase):
 
     def test_merge(self):
         self._check("merge")
+
+
+class TestEveryGateNamesItsFallbackEffort(unittest.TestCase):
+    """The Agent fallback's effort comes from agent frontmatter, so each gate
+    reference must say which: high for code-reviewer, max for spec-reviewer
+    (docs/decisions.md). A sentence still claiming max everywhere is the
+    stale claim this pins against."""
+
+    WANTED = ("`high` from code-reviewer at code and merge, `max` from "
+              "spec-reviewer at design and plan")
+
+    def test_each_gate_reference_names_both_efforts(self):
+        for gate in ("design", "plan", "code", "merge"):
+            with self.subTest(gate=gate):
+                text = " ".join(
+                    (SCRIPTS_DIR / ("%s-review.md" % gate)).read_text().split())
+                self.assertIn(self.WANTED, text)
+                self.assertNotIn("every gate still runs at `max`", text)
+
+    def test_code_review_does_not_claim_the_reviewer_reads_at_max(self):
+        text = " ".join((SCRIPTS_DIR / "code-review.md").read_text().split())
+        self.assertNotIn("reads at `max`", text)
 
 
 class TestTheRuntimeIsLedgered(unittest.TestCase):

@@ -1,7 +1,7 @@
 export const meta = {
   name: 'blinded-review',
   description: 'One blinded reviewer per /build gate; execution is a returned field, not a hope',
-  phases: [{ title: 'Blinded review', detail: 'one Opus reviewer at max, blinded to the author' }],
+  phases: [{ title: 'Blinded review', detail: 'one Opus reviewer (max at design and plan, high at code and merge), blinded to the author' }],
 }
 
 const MERGE_REVIEW_REPORT = {
@@ -119,10 +119,9 @@ const prompt = [FRAMING[gate], CHECKLIST, EXECUTE, UNREADABLE].filter(Boolean).j
 phase('Blinded review')
 // `model` and `effort` are explicit on every gate: an omitted model inherits
 // the session's silently, and at design/plan there is no agent frontmatter to
-// supply an effort. Code and merge run at `high`: on the P8 corpus (2026-11-29)
-// it caught the same BLOCKING defects as `max` on about a fifth of the output
-// tokens. Design and plan stay at `max` because nothing measured them; see
-// docs/decisions.md before changing either. `agentType` reuses agents/code-reviewer.md at code and
+// supply an effort. Code and merge run at `high` and design and plan at `max`,
+// on the corpus measurement recorded in docs/decisions.md; read it before
+// changing either. `agentType` reuses agents/code-reviewer.md at code and
 // merge rather than restating its prompt; design and plan use a plain agent
 // because code-reviewer's description forbids it as the sole reviewer of a
 // plan and its rubric is diff-ordered.
